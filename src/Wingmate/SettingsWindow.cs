@@ -285,7 +285,7 @@ namespace Wingmate
             Small("Reset window positions", () => App.Current.ResetAllPositions(), og);
 
             Group("FREE CODES");
-            Add(new TextBlock { Text = "Free Aion 2 coupon codes. Wingmate shows each new one once, until it expires.", FontSize = 11,
+            Add(new TextBlock { Text = "Free Aion 2 coupon codes. When a new one comes out, Wingmate shows every code that still works, once.", FontSize = 11,
                 TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 2) }.Ref(TextBlock.ForegroundProperty, "muted"));
             Small("Show free codes", () => App.Current.ShowCurrentCodes(), Grid2(),
                 label: () => App.Current.CurrentCodeCount is int n && n > 0 ? $"Show free codes ({n})" : "Show free codes")

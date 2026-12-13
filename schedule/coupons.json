@@ -1,9 +1,26 @@
 {
   "formatVersion": 1,
-  "version": "2026-11-25.1",
-  "updated": "2026-11-25T10:00:00-05:00",
-  "_about": "Free Aion 2 coupon codes shown by Wingmate (1.0.9 and later), once each, until they expire. Times are ISO 8601 with a zone. Raise 'version' whenever this file changes so the app picks it up.",
+  "version": "2026-12-13.1",
+  "updated": "2026-12-13T12:00:00-08:00",
+  "_about": "Free Aion 2 coupon codes shown by Wingmate (1.0.9 and later). A new code opens the pop-up once and lists every code that still works. Expired codes never show. Times are ISO 8601 with a zone. 11 PM Pacific, while clocks are on PST, is 07:00 UTC the next day (same as THANKSFROMAION2). Raise 'version' whenever this file changes so the app picks it up.",
   "codes": [
+    {
+      "id": "SEASON2CELEBRATION",
+      "code": "SEASON2CELEBRATION",
+      "rewards": [
+        "Abyssal Forge Reward Voucher x1",
+        "Resurrection Spiritstone x25",
+        "Sync Stone (Unique) x5",
+        "Wrath Materials Selection Chest x1",
+        "Rare Theostone Selection Chest x1",
+        "Key: Hidden Cube x5",
+        "Growth Pet Chest x20",
+        "Ascension Binding Chest x20",
+        "Skin Chest (10 times) x10"
+      ],
+      "note": "Season 2 preview gift. Works on all servers. Items are bound.",
+      "expires": "2027-03-11T07:00:00Z"
+    },
     {
       "id": "THANKSFROMAION2",
       "code": "THANKSFROMAION2",

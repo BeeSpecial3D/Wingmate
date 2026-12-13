@@ -469,14 +469,15 @@ namespace Wingmate
         private CouponPopup? _codesPopup;
         private bool _codesAfterWelcome;
 
-        /// <summary>Shows codes the user hasn't seen yet (once each; expired ones never). Waits for the welcome guide to close.
-        /// Closing the pop-up (Got it or ×) remembers those codes, so they don't come back on their own.</summary>
+        /// <summary>Shows the pop-up when a code the user hasn't closed is still working. The pop-up lists every code that
+        /// works right now, not only the new one. Expired codes never appear. Waits for the welcome guide to close.
+        /// Closing the pop-up (Got it or ×) remembers the codes it listed, so they don't come back on their own until a new one does.</summary>
         public void MaybeShowNewCodes()
         {
             if (Exiting || _codesPopup != null) return;
             if (_welcome != null) { _codesAfterWelcome = true; return; }
-            var fresh = Core.Coupons.New(Codes.Current, Settings.DismissedCoupons, DateTime.UtcNow);
-            if (fresh.Count > 0) ShowCodesPopup(fresh, fromSettings: false);
+            var codes = Core.Coupons.Popup(Codes.Current, Settings.DismissedCoupons, DateTime.UtcNow);
+            if (codes.Count > 0) ShowCodesPopup(codes, fromSettings: false);
         }
 
         /// <summary>Settings' "Show free codes": every code that still works (seen or not), or a short "none right now".</summary>

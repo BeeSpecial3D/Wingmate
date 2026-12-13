@@ -9,7 +9,7 @@ A small countdown overlay for the Abyss and server events (Artifact Siege on Thu
 
 **Daily reset alert:** Bella tells you before the daily reset, at the same time your Dailies reset in the checklist. On the weekly reset day you hear just "Weekly reset". It's on by default. Turn it off in **Settings > Alerts** (General alerts) or the alerts window's right-click menu.
 
-**Free codes:** when there's a free Aion 2 coupon code, Wingmate shows it once in a small pop-up: the code with a **Copy** button, what it gives, when it expires (in your own time) and where to type it in game (**Settings > Miscellaneous > Account > Enter Coupon**). Expired codes never show. To see the current codes again, use **Show free codes** in **Settings > General**. Wingmate checks this repo for new codes, so new ones can show up without an update.
+**Free codes:** when a new free Aion 2 coupon code comes out, Wingmate shows every code that still works in a small pop-up: each code with a **Copy** button, what it gives, when it expires (in your own time) and where to type it in game (**Settings > Miscellaneous > Account > Enter Coupon**). Expired codes never show. To see the current codes again, use **Show free codes** in **Settings > General**. Wingmate checks this repo for new codes, so new ones can show up without an update.
 
 **Custom alerts:** add your own in **Settings > Alerts > Add custom alert…**: give it a name, a time, the days it runs and, if you like, a repeat every few hours. Custom alerts count down and speak like the built-in events. You can turn one off, edit it or delete it at any time.
 

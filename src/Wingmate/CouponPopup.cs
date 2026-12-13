@@ -12,7 +12,7 @@ namespace Wingmate
 {
     /// <summary>Small themed "Free code" pop-up: each code with a Copy button, what it gives, where to type it in game and
     /// when it expires (in the user's own time). Opens in the centre of the screen. Topmost but no-activate like the update pop-up (focus stays with the game).
-    /// Shown on its own once per new code; Settings opens it again with every code that still works.</summary>
+    /// Shown on its own when a code is new, listing every code that still works. Settings opens the same list again.</summary>
     public sealed class CouponPopup : Window
     {
         private readonly StackPanel _list = new();
@@ -61,14 +61,19 @@ namespace Wingmate
             var body = new StackPanel();
             if (codes.Count == 0)
             {
-                body.Children.Add(Text("No free codes right now. When a new one comes out, Wingmate shows it here once.", "text"));
+                body.Children.Add(Text("No free codes right now. When a new one comes out, Wingmate shows every code that still works, once.", "text"));
             }
             else
             {
                 body.Children.Add(Text(codes.Count == 1 ? "Free gift for Aion 2. Copy the code and type it in game:" : "Free gifts for Aion 2. Copy a code and type it in game:", "text"));
                 body.Children.Add(Text(Coupons.RedeemWhere, "muted", top: 2, size: 11));
                 foreach (var c in codes) _list.Children.Add(Card(c));
-                body.Children.Add(_list);
+                // several codes with long reward lists can be taller than the screen; the title and Got it stay put, the cards scroll
+                body.Children.Add(new ScrollViewer
+                {
+                    Content = _list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                    Focusable = false, Background = Brushes.Transparent, MaxHeight = Math.Max(180, SystemParameters.WorkArea.Height * 0.62),
+                });
             }
             root.Children.Add(body);
             ShownIds = codes.Select(c => c.Id).ToList();

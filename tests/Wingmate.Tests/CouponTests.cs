@@ -12,20 +12,46 @@ public class CouponTests
     private static CouponFile Bundled() => Coupons.TryParse(File.ReadAllText(RepoFile), out var err) ?? throw new Exception(err);
     /// <summary>The 1.0.9 code (expired Nov 25, 2026 06:30 UTC), kept for the date and dismissal tests.</summary>
     private static CouponFile Daeva() => Coupons.TryParse("{\"formatVersion\":1,\"version\":\"1\",\"codes\":[{\"code\":\"DAEVADRESSUP\",\"expires\":\"2026-11-25T06:30:00Z\"}]}", out _)!;
-    private static readonly DateTime Expiry = new(2027, 3, 3, 7, 0, 0, DateTimeKind.Utc);
+    /// <summary>Two made-up codes. Behavior tests use this, not the bundled file, so a live code expiring or a new one being added does not break them.</summary>
+    private static CouponFile Pair() => Coupons.TryParse(
+        "{\"formatVersion\":1,\"version\":\"1\",\"codes\":["
+        + "{\"id\":\"OLD\",\"code\":\"OLDCODE\",\"expires\":\"2027-06-01T07:00:00Z\"},"
+        + "{\"id\":\"MID\",\"code\":\"MIDCODE\",\"expires\":\"2027-03-01T07:00:00Z\"}]}", out _)!;
 
-    [Fact] public void BundledList_HasThanksFromAion2_DaevaDressUpRemoved()
+    [Fact] public void BundledList_IncludesThanksAndSeason2_DaevaDressUpRemoved()
     {
         var f = Bundled();
-        var c = Assert.Single(f.Codes);
-        Assert.Equal("THANKSFROMAION2", c.Code);
-        Assert.Equal("THANKSFROMAION2", c.Id);
-        Assert.Contains("Sync Stone (Unique) x10", c.Rewards);
-        Assert.Contains("Once per account", c.Note);
-        Assert.Contains("all servers", c.Note);
-        Assert.Equal(new DateTime(2027, 3, 3, 7, 0, 0, DateTimeKind.Utc), c.ExpiresUtc); // Mar 2, 2027 11 PM PST
-        Assert.Equal(DateTimeKind.Utc, c.ExpiresUtc!.Value.Kind);
-        Assert.False(string.IsNullOrWhiteSpace(f.Version));
+        Assert.Equal(1, f.FormatVersion);
+        Assert.True(string.CompareOrdinal(f.Version, "2026-11-25.1") > 0); // newer than the 1.0.10 file, so the app picks this up
+
+        var thanks = Assert.Single(f.Codes, c => c.Id == "THANKSFROMAION2");
+        Assert.Equal("THANKSFROMAION2", thanks.Code);
+        Assert.Contains("Sync Stone (Unique) x10", thanks.Rewards);
+        Assert.Contains("Once per account", thanks.Note);
+        Assert.Contains("all servers", thanks.Note);
+        Assert.Equal(new DateTime(2027, 3, 3, 7, 0, 0, DateTimeKind.Utc), thanks.ExpiresUtc); // Mar 2, 2027 11 PM PST
+        Assert.Equal(DateTimeKind.Utc, thanks.ExpiresUtc!.Value.Kind);
+
+        var season = Assert.Single(f.Codes, c => c.Id == "SEASON2CELEBRATION");
+        Assert.Equal("SEASON2CELEBRATION", season.Code);
+        Assert.Equal(new DateTime(2027, 3, 11, 7, 0, 0, DateTimeKind.Utc), season.ExpiresUtc); // Mar 10, 2027 11 PM PST
+        Assert.Contains("Abyssal Forge Reward Voucher x1", season.Rewards);
+        Assert.Contains("Resurrection Spiritstone x25", season.Rewards);
+        Assert.Contains("Skin Chest (10 times) x10", season.Rewards);
+        Assert.Contains("bound", season.Note);
+        Assert.DoesNotContain(f.Codes, c => string.Equals(c.Code, "DAEVADRESSUP", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact] public void BundledCodes_DropOutAtTheirOwnExpiry()
+    {
+        var f = Bundled();
+        Assert.Contains(f.Codes, c => c.ExpiresUtc != null); // the live list is dated; this does not assume which code or when
+        foreach (var c in f.Codes)
+        {
+            if (c.ExpiresUtc is not DateTime exp) continue;
+            Assert.Contains(Coupons.Active(f, exp.AddSeconds(-1)), x => x.Id == c.Id);
+            Assert.DoesNotContain(Coupons.Active(f, exp), x => x.Id == c.Id);
+        }
     }
 
     [Fact] public void BundledList_IsEmbeddedInTheApp()
@@ -44,22 +70,54 @@ public class CouponTests
 
     [Fact] public void Active_UntilTheExpiryMoment_ThenNever()
     {
-        var f = Bundled();
-        Assert.Single(Coupons.Active(f, Expiry.AddDays(-10)));
-        Assert.Single(Coupons.Active(f, Expiry.AddSeconds(-1)));
-        Assert.Empty(Coupons.Active(f, Expiry));
-        Assert.Empty(Coupons.Active(f, Expiry.AddDays(30)));
+        var exp = new DateTime(2027, 3, 1, 7, 0, 0, DateTimeKind.Utc);
+        var f = Coupons.TryParse("{\"formatVersion\":1,\"version\":\"1\",\"codes\":[{\"code\":\"ONE\",\"expires\":\"2027-03-01T07:00:00Z\"}]}", out _)!;
+        Assert.Single(Coupons.Active(f, exp.AddDays(-10)));
+        Assert.Single(Coupons.Active(f, exp.AddSeconds(-1)));
+        Assert.Empty(Coupons.Active(f, exp));
+        Assert.Empty(Coupons.Active(f, exp.AddDays(30)));
     }
 
     [Fact] public void New_SkipsDismissed_CaseInsensitive()
     {
-        var f = Bundled();
-        var now = Expiry.AddDays(-3);
-        Assert.Single(Coupons.New(f, new List<string>(), now));
-        Assert.Single(Coupons.New(f, null, now));
-        Assert.Empty(Coupons.New(f, new[] { "THANKSFROMAION2" }, now));
-        Assert.Empty(Coupons.New(f, new[] { "thanksfromaion2" }, now));
-        Assert.Empty(Coupons.New(f, new List<string>(), Expiry.AddMinutes(1))); // expired: never shows, seen or not
+        var f = Pair();
+        var now = new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+        Assert.Equal(2, Coupons.New(f, new List<string>(), now).Count);
+        Assert.Equal(2, Coupons.New(f, null, now).Count);
+        Assert.Equal(new[] { "MIDCODE" }, Coupons.New(f, new[] { "OLD" }, now).Select(c => c.Code));
+        Assert.Empty(Coupons.New(f, new[] { "old", "mid" }, now));
+        Assert.Empty(Coupons.New(f, new List<string>(), new DateTime(2027, 6, 1, 7, 0, 0, DateTimeKind.Utc))); // both expired
+    }
+
+    [Fact] public void Popup_ListsEveryActiveCode_WhenAnyIsNew_AndSkipsExpired()
+    {
+        var f = Pair();
+        var now = new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc); // both working
+        Assert.Equal(new[] { "OLDCODE", "MIDCODE" }, Coupons.Popup(f, null, now).Select(c => c.Code));
+        Assert.Equal(new[] { "OLDCODE", "MIDCODE" }, Coupons.Popup(f, new[] { "OLD" }, now).Select(c => c.Code)); // one already closed: still list both
+        Assert.Empty(Coupons.Popup(f, new[] { "old", "MID" }, now)); // both closed: stays quiet
+
+        var afterMid = new DateTime(2027, 4, 1, 0, 0, 0, DateTimeKind.Utc); // MID expired, OLD still working
+        Assert.Equal(new[] { "OLDCODE" }, Coupons.Popup(f, null, afterMid).Select(c => c.Code));
+        Assert.DoesNotContain(Coupons.Popup(f, new List<string>(), afterMid), c => c.Code == "MIDCODE");
+        Assert.Empty(Coupons.Popup(f, new[] { "OLD" }, afterMid)); // the only working code was already closed
+    }
+
+    [Fact] public void Popup_AfterRemembering_StaysQuiet_UntilANewCode()
+    {
+        var now = new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+        var shown = Coupons.Popup(Pair(), null, now);
+        var dismissed = new List<string>();
+        Assert.True(Coupons.Remember(dismissed, shown.Select(c => c.Id)));
+        Assert.Empty(Coupons.Popup(Pair(), dismissed, now));
+
+        var later = Coupons.TryParse(
+            "{\"formatVersion\":1,\"version\":\"2\",\"codes\":["
+            + "{\"id\":\"OLD\",\"code\":\"OLDCODE\",\"expires\":\"2027-06-01T07:00:00Z\"},"
+            + "{\"id\":\"MID\",\"code\":\"MIDCODE\",\"expires\":\"2027-03-01T07:00:00Z\"},"
+            + "{\"id\":\"NEW\",\"code\":\"NEWCODE\",\"expires\":\"2027-08-01T07:00:00Z\"}]}", out _)!;
+        var after = new DateTime(2027, 4, 1, 0, 0, 0, DateTimeKind.Utc); // MID has expired
+        Assert.Equal(new[] { "OLDCODE", "NEWCODE" }, Coupons.Popup(later, dismissed, after).Select(c => c.Code));
     }
 
     [Fact] public void StartsLater_NotShownYet()

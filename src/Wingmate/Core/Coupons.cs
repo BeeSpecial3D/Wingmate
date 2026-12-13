@@ -91,12 +91,19 @@ namespace Wingmate.Core
         public static List<CouponCode> Active(CouponFile? f, DateTime nowUtc) =>
             (f?.Codes ?? new()).Where(c => (c.StartsUtc is not DateTime s || s <= nowUtc) && (c.ExpiresUtc is not DateTime e || nowUtc < e)).ToList();
 
-        /// <summary>Working codes the user hasn't closed yet (what the pop-up shows on its own, once each).</summary>
+        /// <summary>Working codes the user hasn't closed yet. The automatic pop-up appears when this is not empty;
+        /// the list it shows is <see cref="Popup"/>.</summary>
         public static List<CouponCode> New(CouponFile? f, IEnumerable<string>? dismissed, DateTime nowUtc)
         {
             var seen = new HashSet<string>(dismissed ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
             return Active(f, nowUtc).Where(c => !seen.Contains(c.Id)).ToList();
         }
+
+        /// <summary>What the automatic pop-up lists. Empty when every code that works right now was already closed.
+        /// When any working code is new, every code that still works is listed (not only the new one). A code is left out
+        /// from the moment it expires.</summary>
+        public static List<CouponCode> Popup(CouponFile? f, IEnumerable<string>? dismissed, DateTime nowUtc) =>
+            New(f, dismissed, nowUtc).Count == 0 ? new List<CouponCode>() : Active(f, nowUtc);
 
         /// <summary>Adds ids to the remembered list (never removes one the user closed, no duplicates). Very old entries
         /// fall off only past <see cref="MaxRemembered"/>. Returns true if anything was added.</summary>
