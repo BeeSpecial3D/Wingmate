@@ -15,7 +15,8 @@ public class EventsListTests : IDisposable
     public void Dispose() { ChecklistClock.UtcNow = () => DateTime.UtcNow; try { Directory.Delete(_dir, true); } catch { } }
     string P => Path.Combine(_dir, "checklist.json");
 
-    static readonly string[] EventNames = { "Shugo Festival", "Dimensional Invasion", "Artifact Siege", "Arena of Tactics (3 matches)", "Spiritstone shop (event)", "Corroded Decontamination Facility (7 kills, event)", "Snowman merchant (event)" };
+    static readonly string[] EventNames = { "Shugo Festival", "Dimensional Invasion", "Artifact Siege", "Arena of Tactics (3 matches)", "Spiritstone shop (event)", "Corroded Decontamination Facility (7 kills, event)", "Snowman merchant (event)", "Ho-Ho-Holiday Helper (event)", "A Jolly Winter's Dance (event)" };
+    static readonly string[] SantaIds = { "ho-ho-holiday-helper-2026", "a-jolly-winters-dance-2026" };
 
     // ------------------------------------------------------------ new installs
     [Fact] public void NewCharacter_HasDailiesWeekliesEvents_EventItemsOffDailyWeekly()
@@ -192,6 +193,52 @@ public class EventsListTests : IDisposable
         Assert.Contains(item, ev.Items); Assert.True(item.Done);
     }
 
+    [Fact] public void SantaForADay_IsOncePerCharacter_HidesAtTheDec30Reset_StateKept()
+    {
+        var c = ChecklistBook.NewCharacter("Daeva");
+        var ev = Events(c);
+        var items = SantaIds.Select(id => ev.Items.Single(i => i.Id == id)).ToList();
+        Assert.Equal(new[] { "Ho-Ho-Holiday Helper (event)", "A Jolly Winter's Dance (event)" }, items.Select(i => i.Text));
+        Assert.All(items, i => Assert.Equal("none", i.Reset));
+        Assert.Equal(new DateTime(2026, 12, 30, 7, 0, 0, DateTimeKind.Utc), EventsList.SantaForADayEnds);
+        Assert.All(items, i => Assert.Equal(EventsList.SantaForADayEnds, i.EndsUtc));
+        foreach (var n in items.Select(i => i.Text)) Assert.DoesNotContain(Weekly(c).Items, i => i.Text == n);
+
+        foreach (var i in c.Sections.SelectMany(s => s.Items)) i.Done = true;
+        var d0 = new DateTime(2026, 12, 16, 7, 0, 0, DateTimeKind.Utc);
+        ResetLogic.Apply(c, d0, d0);
+        ResetLogic.Apply(c, d0.AddDays(1), d0); // daily reset
+        Assert.All(items, i => Assert.True(i.Done));
+        Assert.False(ev.Items.Single(i => i.Id == "shugo-festival").Done);
+        ResetLogic.Apply(c, d0.AddDays(14), d0.AddDays(14)); // weekly reset, the Dec 30 boundary
+        Assert.All(items, i => Assert.True(i.Done)); // once per character: a weekly reset does not clear them
+        Assert.False(ev.Items.Single(i => i.Id == "artifact-siege").Done);
+        Assert.False(ev.Items.Single(i => i.Id == "snowman-merchant-2026").Done);
+
+        ChecklistClock.UtcNow = () => new DateTime(2026, 12, 30, 6, 59, 0, DateTimeKind.Utc);
+        Assert.All(items, i => Assert.Contains(i, ev.LiveItems));
+        ChecklistClock.UtcNow = () => EventsList.SantaForADayEnds; // 2026-12-30T07:00:00Z
+        Assert.All(items, i => Assert.DoesNotContain(i, ev.LiveItems));
+        Assert.All(items, i => { Assert.Contains(i, ev.Items); Assert.True(i.Done); }); // hidden, not deleted
+        Assert.All(items, i => Assert.DoesNotContain(i, CheckedItems.Visible(ev, showChecked: true)));
+    }
+
+    [Fact] public void SantaForADay_AppearsForExistingUsers_OtherChecksKept()
+    {
+        var c = ChecklistBook.NewCharacter("Daeva");
+        Events(c).Items.RemoveAll(i => SantaIds.Contains(i.Id));
+        Events(c).Items.Single(i => i.Id == "arena-of-tactics").Done = true;
+        Weekly(c).Items[0].Done = true;
+        c.Sections.Add(new ChecklistSection { Kind = "custom", Name = "Mine", Items = { new ChecklistItem { Text = "x", Done = true } } });
+        File.WriteAllText(P, JsonSerializer.Serialize(new ChecklistBook { Characters = { c }, CurrentId = c.Id }));
+        var cur = ChecklistBook.Load(P, "x").Current;
+        Assert.Equal(EventNames, Events(cur).LiveItems.Select(i => i.Text));
+        Assert.True(Events(cur).Items.Single(i => i.Id == "arena-of-tactics").Done);
+        Assert.All(SantaIds, id => Assert.False(Events(cur).Items.Single(i => i.Id == id).Done));
+        Assert.True(Weekly(cur).Items[0].Done);
+        Assert.True(cur.Sections.Single(s => s.IsCustom).Items[0].Done);
+    }
+
     [Fact] public void ExpiredItems_DoNotBlockCompletion()
     {
         var sec = EventsList.NewSection(new List<EventDefinition> { new("a", "A", "daily"), new("old", "Old", "weekly", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)) });
@@ -215,7 +262,8 @@ public class EventsListTests : IDisposable
         Assert.All(Daily(c).Items, i => Assert.False(i.Done));
         Assert.All(Weekly(c).Items, i => Assert.True(i.Done));
         ResetLogic.Apply(c, d0.AddDays(7), w0.AddDays(7));
-        Assert.All(Events(c).Items, i => Assert.False(i.Done));
+        Assert.All(Events(c).Items.Where(i => i.Reset != "none"), i => Assert.False(i.Done));
+        Assert.All(Events(c).Items.Where(i => i.Reset == "none"), i => Assert.True(i.Done)); // once per character
         Assert.All(Weekly(c).Items, i => Assert.False(i.Done));
     }
 

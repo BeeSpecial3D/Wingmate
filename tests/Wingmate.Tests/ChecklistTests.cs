@@ -92,7 +92,10 @@ public class ResetTests
         ResetLogic.Apply(s, Daily(now), Weekly(now));
         var back = U(2026, 10, 29, 2); // Thursday next week, before that day's reset
         Assert.True(ResetLogic.Apply(s, Daily(back), Weekly(back)));
-        Assert.True(s.Sections.Where(x => !x.IsCustom).SelectMany(x => x.Items).All(i => !i.Done));
+        // Daily and weekly items (including events on those cadences) clear. Once-per-character events stay checked.
+        foreach (var sec in s.Sections.Where(x => !x.IsCustom))
+            foreach (var i in sec.Items)
+                Assert.Equal(ResetLogic.ItemReset(sec, i) == "none", i.Done);
         Assert.Equal(U(2026, 10, 28, 7), s.LastDailyReset);
         Assert.Equal(U(2026, 10, 28, 7), s.LastWeeklyReset);
     }

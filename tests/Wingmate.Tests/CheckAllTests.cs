@@ -89,7 +89,8 @@ public class CheckAllTests : IDisposable
         Assert.True(byId["artifact-siege"].Done); Assert.True(byId["arena-of-tactics"].Done); Assert.True(byId["spiritstone-shop-2026"].Done);
         Assert.Equal(new[] { "shugo-festival", "dimensional-invasion" }, CheckedItems.Visible(ev, false).Select(i => i.Id));
         ResetLogic.Apply(c, D0.AddDays(7), D0.AddDays(7));
-        Assert.All(ev.Items, i => Assert.False(i.Done));
+        Assert.All(ev.Items.Where(i => i.Reset != "none"), i => Assert.False(i.Done));
+        Assert.All(ev.Items.Where(i => i.Reset == "none"), i => Assert.True(i.Done)); // once per character stays checked
     }
 
     [Fact] public void EndedEvents_AreLeftAlone()
