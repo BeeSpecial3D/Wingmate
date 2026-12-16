@@ -1,9 +1,25 @@
 {
   "formatVersion": 1,
-  "version": "2026-12-13.1",
-  "updated": "2026-12-13T12:00:00-08:00",
+  "version": "2026-12-16.1",
+  "updated": "2026-12-16T10:00:00-05:00",
   "_about": "Free Aion 2 coupon codes shown by Wingmate (1.0.9 and later). A new code opens the pop-up once and lists every code that still works. Expired codes never show. Times are ISO 8601 with a zone. 11 PM Pacific, while clocks are on PST, is 07:00 UTC the next day (same as THANKSFROMAION2). Raise 'version' whenever this file changes so the app picks it up.",
   "codes": [
+    {
+      "id": "AION2WITHYOU",
+      "code": "AION2WITHYOU",
+      "rewards": [
+        "Resurrection Spiritstone x5",
+        "Odyle Energy x5",
+        "Growth Manastone Chest x5",
+        "Battle Enhance Scroll x25",
+        "Empathy Candy x5",
+        "Customization Voucher x2",
+        "Mysterious Pet Chest x5",
+        "Holiday Lollipop x25 (holiday event only)"
+      ],
+      "note": "2026 Holiday & New Year gift. Once per account. Works on all servers. Items are bound.",
+      "expires": "2027-03-03T07:00:00Z"
+    },
     {
       "id": "SEASON2CELEBRATION",
       "code": "SEASON2CELEBRATION",
