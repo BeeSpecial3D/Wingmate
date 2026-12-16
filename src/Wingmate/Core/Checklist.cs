@@ -71,6 +71,7 @@ namespace Wingmate.Core
             "Use Abyss time", // Arena of Tactics and Artifact Siege moved to the Events list in 1.0.7
             "Command Missions (12)", "Abyss Command Missions (20)", "Battlefield (3 wins)", "Subscriber Shop",
             "Shugo Festival Season Mission", "Transcendence Season Missions (3)", "Chaotic Outer Reshanta (3h, lv. 45)",
+            "Clash with the Mighty",
         };
         // Defaults are used for a new list (new install, new character, a missing built-in list) and "Reset to default".
         // Saved lists only get new items through a one-time, append-only list update (see ApplyListUpdates).
@@ -86,6 +87,11 @@ namespace Wingmate.Core
             "Shugo Festival Season Mission", "Transcendence Season Missions (3)", "Chaotic Outer Reshanta (3h, lv. 45)",
         };
 
+        /// <summary>1.0.13 list update: Clash with the Mighty (Season 2 weekly field boss mission, 5 steps) is appended once
+        /// to each character's existing Weeklies. It then resets with the rest of that list.</summary>
+        public const string Update113Weeklies = "weeklies-1.0.13";
+        public static readonly string[] AddedWeeklies113 = { "Clash with the Mighty" };
+
         /// <summary>One-time list updates already applied to this character (each runs once, so removed items never come back).
         /// Lists created from the defaults already include them.</summary>
         public List<string> AppliedUpdates { get; set; } = new();
@@ -99,6 +105,7 @@ namespace Wingmate.Core
             bool changed = false;
             if (AppendWeeklies(Update107Weeklies, AddedWeeklies107)) changed = true;
             if (AppendWeeklies(Update109Weeklies, AddedWeeklies109)) changed = true;
+            if (AppendWeeklies(Update113Weeklies, AddedWeeklies113)) changed = true;
             return changed;
         }
 
@@ -176,7 +183,7 @@ namespace Wingmate.Core
         public static ChecklistState CreateDefault() => new()
         {
             Sections = { DefaultSection("daily"), DefaultSection("weekly"), EventsList.NewSection() },
-            AppliedUpdates = { Update107Weeklies, Update107Events, Update109Weeklies }, // the defaults already have these updates
+            AppliedUpdates = { Update107Weeklies, Update107Events, Update109Weeklies, Update113Weeklies }, // the defaults already have these updates
         };
 
         /// <summary>"Reset all lists": uncheck every item in every list and show hidden sections. Items are kept.</summary>

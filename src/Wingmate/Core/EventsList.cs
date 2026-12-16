@@ -28,6 +28,10 @@ namespace Wingmate.Core
         /// Dec 15 PST / Dec 16 CET 2026 maintenance; it hides at that week's reset, Wed Dec 16 07:00 UTC.</summary>
         public static readonly DateTime SnowmanMerchantEnds = new(2026, 12, 16, 7, 0, 0, DateTimeKind.Utc);
 
+        /// <summary>Santa for a Day holiday quests (once per character, not weekly): Ho-Ho-Holiday Helper and A Jolly Winter's Dance.
+        /// They hide at the Dec 30 2026 reset, Wed Dec 30 07:00 UTC (Tue 11 PM PST, Wed 8 AM CET).</summary>
+        public static readonly DateTime SantaForADayEnds = new(2026, 12, 30, 7, 0, 0, DateTimeKind.Utc);
+
         public static readonly IReadOnlyList<EventDefinition> Definitions = new[]
         {
             new EventDefinition("shugo-festival", "Shugo Festival", "daily"),
@@ -37,6 +41,8 @@ namespace Wingmate.Core
             new EventDefinition("spiritstone-shop-2026", "Spiritstone shop (event)", "weekly", SpiritstoneShopEnds),
             new EventDefinition("corroded-decontamination-2026", "Corroded Decontamination Facility (7 kills, event)", "weekly", CorrodedFacilityEnds),
             new EventDefinition("snowman-merchant-2026", "Snowman merchant (event)", "weekly", SnowmanMerchantEnds),
+            new EventDefinition("ho-ho-holiday-helper-2026", "Ho-Ho-Holiday Helper (event)", "none", SantaForADayEnds),
+            new EventDefinition("a-jolly-winters-dance-2026", "A Jolly Winter's Dance (event)", "none", SantaForADayEnds),
         };
 
         /// <summary>1.0.7: default items that move out of Dailies/Weeklies (exact default name, from-list kind, event id).</summary>
