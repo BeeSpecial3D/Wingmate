@@ -737,6 +737,9 @@ namespace Wingmate
 
         public static void OpenSupport() => OpenUrl(SupportUrl);
 
+        /// <summary>Opens a new email to BeeSpecial3D support.</summary>
+        public static void OpenSupportEmail() => OpenUrl(Feedback.SupportMailtoUrl);
+
         /// <summary>Send feedback: a new GitHub issue prefilled with the app, schedule and Windows versions.</summary>
         public static void OpenFeedback()
         {

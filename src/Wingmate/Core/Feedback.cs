@@ -7,6 +7,10 @@ namespace Wingmate.Core
     public static class Feedback
     {
         public const string NewIssueUrl = "https://github.com/BeeSpecial3D/Wingmate/issues/new";
+        /// <summary>BeeSpecial3D support email, shown on Settings &gt; About and in the README.</summary>
+        public const string SupportEmail = "support@beespecial3d.com";
+        /// <summary>mailto: link that opens a new message to <see cref="SupportEmail"/>.</summary>
+        public static string SupportMailtoUrl => "mailto:" + SupportEmail;
 
         /// <summary>Issue body with the versions filled in and short headings for the user to answer.</summary>
         public static string Body(string? appVersion, string? scheduleVersion, string? windowsVersion) =>
