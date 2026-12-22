@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Wingmate.Core;
 
 namespace Wingmate
@@ -364,6 +365,53 @@ namespace Wingmate
             var ab2 = Grid2();
             Small("Project page", () => App.OpenUrl(App.ProjectUrl), ab2).ToolTip = "Wingmate on GitHub";
             Small("Send feedback", () => App.OpenFeedback(), ab2).ToolTip = "Report a problem or suggest something (opens GitHub in your browser)";
+            Add(new TextBlock
+            {
+                Text = "You can also email support. Click the address to write, or copy it.",
+                FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 2),
+            }.Ref(TextBlock.ForegroundProperty, "muted"));
+            Add(SupportEmailRow());
+        }
+
+        /// <summary>Support email as a mailto link, with the same Copy / Copied button as the free-code pop-up.</summary>
+        private FrameworkElement SupportEmailRow()
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 8, 2) };
+            var copy = new Button
+            {
+                Content = "Copy", Style = Res<Style>("DialogButton"), Focusable = false, MinWidth = 0,
+                VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.Normal,
+                ToolTip = "Copy the support email, then paste it with Ctrl+V",
+            };
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            timer.Tick += (s, e) => { timer.Stop(); copy.Content = "Copy"; };
+            copy.Click += (s, e) =>
+            {
+                copy.Content = TryCopy(Feedback.SupportEmail) ? "Copied" : "Couldn't copy";
+                timer.Stop(); timer.Start();
+            };
+            DockPanel.SetDock(copy, Dock.Right);
+            row.Children.Add(copy);
+            var email = new Button
+            {
+                Content = Feedback.SupportEmail, Style = Res<Style>("LinkButton"), FontSize = 12, Focusable = false,
+                Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 8, 0), ToolTip = "Write to support (opens your email app)",
+            };
+            email.Click += (s, e) => App.OpenSupportEmail();
+            row.Children.Add(email);
+            return row;
+        }
+
+        /// <summary>The clipboard can be busy for a moment (another app holding it): try a few times, never throw.</summary>
+        private static bool TryCopy(string text)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                try { Clipboard.SetDataObject(text, true); return true; }
+                catch (Exception ex) { if (i == 4) Log.Write("copy email: " + ex.Message); System.Threading.Thread.Sleep(40); }
+            }
+            return false;
         }
 
         /// <summary>The custom alerts list (on/off, Edit, Delete) and "Add custom alert…". The list rebuilds after every save.</summary>

@@ -166,7 +166,7 @@ The program itself installs to `%LOCALAPPDATA%\BeeSpecial3D.Wingmate`. Updates a
 
 ## Feedback
 
-Found a bug or have an idea? Use **Send feedback** in Settings or the tray menu, or [open an issue](https://github.com/BeeSpecial3D/Wingmate/issues). Including your `wingmate.log` helps.
+Found a bug or have an idea? Use **Send feedback** in Settings or the tray menu, or [open an issue](https://github.com/BeeSpecial3D/Wingmate/issues). You can also email support at [support@beespecial3d.com](mailto:support@beespecial3d.com). Including your `wingmate.log` helps.
 
 Wingmate is free. If you'd like to support it: https://ko-fi.com/beespecial3d (or use **Support this app** at the bottom of the launcher; it's no longer in the right-click menus).
 
