@@ -26,4 +26,14 @@ public class FeedbackTests
         Assert.Contains("**Windows:** xy" + new string('9', 38) + "\n", body);
         Assert.True(Feedback.IssueUrl(new string('a', 500), new string('b', 500), new string('c', 500)).Length < 600);
     }
+
+    [Fact] public void SupportEmail_IsThePublicAddressAndMailto()
+    {
+        Assert.Equal("support@beespecial3d.com", Feedback.SupportEmail);
+        Assert.Equal("mailto:support@beespecial3d.com", Feedback.SupportMailtoUrl);
+        Assert.DoesNotContain(" ", Feedback.SupportEmail);
+        Assert.DoesNotContain(" ", Feedback.SupportMailtoUrl);
+        Assert.StartsWith("mailto:", Feedback.SupportMailtoUrl);
+        Assert.EndsWith(Feedback.SupportEmail, Feedback.SupportMailtoUrl);
+    }
 }
